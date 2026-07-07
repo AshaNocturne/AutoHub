@@ -1,0 +1,25 @@
+{
+  "manifest_version": 3,
+  "name": "Auto Brands Hub",
+  "version": "1.2",
+  "description": "Зручний довідник параметрів брендів автозапчастин.",
+  "icons": {
+    "16": "icon.png",
+    "48": "icon.png",
+    "128": "icon.png"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_icon": "icon.png"
+  },
+  "permissions": [
+  "storage", 
+  "downloads",
+  "notifications",
+  "scripting"
+],
+  "host_permissions": [
+  "https://docs.google.com/*",
+  "https://script.google.com/*"
+  ]
+}

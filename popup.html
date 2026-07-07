@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <link rel="stylesheet" href="/popup.css">
+</head>
+<body>
+
+    <!-- Main Content -->
+    <div id="mainContent">
+    <div class="header">
+        <h3 class="main-title" id="logoHomeBtn">
+            <span class="main-title-auto">AutoBrands</span>
+            <span class="main-title-hub">Hub</span>
+        </h3>
+        <span class="version-badge">v1.2 by Autoparts</span>
+    </div>
+
+    <div class="search-container">
+        <div class="search-wrapper">
+            <div class="search-field-container">
+                <input type="text" id="brandSearch" class="search-input" placeholder="Введіть назву бренду...">
+                <button id="clearSearch" class="icon-btn clear-btn" title="Очистити">✕</button>
+            </div>
+            
+            <select id="searchFilterSelect" class="search-filter-select" title="Вибір приставки">
+                <option value="all">Все</option>
+                <option value="fullName">Gomer</option>
+                <option value="enterpriseName">Enterprise</option>
+                <option value="prefix">Приставка</option>
+                <option value="synonyms">Синоніми</option>
+            </select>
+            
+            <button id="uploadFileBtn" class="icon-btn file-btn" title="Завантажити файл">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"></path>
+                    <polyline points="13 2 13 9 20 9"></polyline>
+                </svg>
+            </button>
+        </div>
+        <input type="file" id="fileUploadInput" accept=".txt,.csv,.xlsx,.xls" style="display: none;">
+        <div id="searchSuggestions" class="search-suggestions"></div>
+        <div id="searchHint" class="search-hint-inline" aria-live="polite" style="display:none;"></div>
+    </div>
+
+    <div id="columnSelectorBlock" class="column-selector-block">
+        <div class="column-selector-title">Виберіть колонки для звіту:</div>
+        <div class="column-selector-list">
+            <label class="column-option"><input type="checkbox" class="col-check" value="prefix" checked> Префікс в Enterprise</label>
+            <label class="column-option"><input type="checkbox" class="col-check" value="country" checked> Країна реєстрації</label>
+            <label class="column-option"><input type="checkbox" class="col-check" value="typeofsparepart" checked> Тип запчастини</label>
+            <label class="column-option"><input type="checkbox" class="col-check" value="site" checked> Офіційний сайт</label>
+            <label class="column-option"><input type="checkbox" class="col-check" value="catalog" checked> Офіційний каталог</label>
+            <label class="column-option"><input type="checkbox" class="col-check" value="additionalInfo" checked> Додаткова інформація</label>
+            <label class="column-option"><input type="checkbox" class="col-check" value="descriptionUa" checked> Опис (ua)</label>
+        </div>
+        <div class="column-selector-actions">
+            <button id="confirmColumnsBtn" class="column-btn-confirm">Підтвердити</button>
+            <button id="cancelColumnsBtn" class="column-btn-cancel">Скасувати</button>
+        </div>
+    </div>
+
+    <div id="infoCard" class="modern-card" style="display: none;"></div>
+
+    <div id="CampResultsContainer" class="modern-card" style="display: none;">
+        <div id="resultsTitle" style="font-weight: 700; font-size: 12px; margin-bottom: 6px;">Результати:</div>
+        <div class="table-scroll-container">
+            <table class="camp-table">
+                <thead>
+                    <tr id="campTableHeadRow"></tr>
+                </thead>
+                <tbody id="campTableBody"></tbody>
+            </table>
+        </div>
+        <button id="exportBtn" class="export-btn">Зберегти звіт у Excel (.xlsx)</button>
+    </div>
+
+    <div id="historyContainer" class="modern-card">
+        <div>
+            <div id="syncToggleHeader" class="sync-toggle-header sync-status-header">
+                <div class="sync-status-left">
+                    <span class="sync-status-label">Синхронізація:</span>
+                    <span id="syncStatusBlock" class="sync-status-block" title="Очікування"></span>
+                </div>
+                <div class="sync-status-right">
+                    <span id="syncTimeBlock" class="sync-status-time">--.-- --:--</span>
+                    <button id="syncRefreshBtn" class="sync-refresh-btn" type="button">Оновити</button>
+                    <button id="downloadLogBtn" class="icon-btn sync-download-btn" title="Вивантажити історію змін в Excel">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
+                            <polyline points="17 21 17 13 7 13 7 21"></polyline>
+                            <polyline points="7 3 7 8 15 8"></polyline>
+                        </svg>
+                    </button>
+                    <span id="syncCollapseText" class="sync-collapse-btn sync-collapse-icon"></span>
+                </div>
+            </div>
+            <div id="syncReasonBlock" class="sync-reason-block"></div>
+            <div id="changeLogFilters" class="change-log-filters" aria-label="Фільтр змін" style="display: none;">
+                <button id="changeFilterAll" class="change-filter-btn active" type="button">Все</button>
+                <button id="changeFilterAdded" class="change-filter-btn" type="button">Додано</button>
+                <button id="changeFilterModified" class="change-filter-btn" type="button">Змінено</button>
+                <button id="changeFilterRemoved" class="change-filter-btn" type="button">Видалено</button>
+                <button id="changeFilterArchived" class="change-filter-btn" type="button">Архів</button>
+            </div>
+            <div id="dbChangesLog" class="db-changes-container"></div>
+            <div id="changeFilterCount" class="change-filter-count" aria-live="polite"></div>
+            <div id="changeLogPagination" class="change-log-pagination" aria-label="Пагінація змін" style="display: none;"></div>
+        </div>
+    </div>
+
+    <div id="requestContainer" class="modern-card">
+        <div class="sync-toggle-header" id="requestToggleHeader" style="margin-bottom: 10px;">
+            <div id="requestStatusBlock" style="font-size: 11.5px; font-weight: 600;">Запити: <span id="requestCount">0</span></div>
+            <span id="requestCollapseText" class="sync-collapse-btn">[Розгорнути]</span>
+        </div>
+        <div id="requestChangesLog" class="db-changes-container"></div>
+    </div>
+
+    <div class="feedback-container">
+        <button id="toggleFeedbackBtn" class="feedback-toggle-btn">Подати запит</button>
+        <div id="feedbackFormBlock" class="feedback-form-block">
+
+            <div class="feedback-group">
+                <label>Бренд:</label>
+                <input type="text" id="feedbackBrandInput" class="feedback-input" placeholder="Введіть бренд або залиште порожнім...">
+                <div id="feedbackBrandSuggestions" class="feedback-suggestions"></div>
+            </div>
+
+            <div class="feedback-group">
+                <label for="feedbackCategory">Причина:</label>
+                <div class="feedback-select-wrap">
+                    <select id="feedbackCategory" class="feedback-select feedback-select-caret">
+                        <option value="Помилка в даних бренду">Помилка в даних бренду</option>
+                        <option value="Невірний префікс">Невірний префікс</option>
+                        <option value="Додати новий бренд">Додати новий бренд</option>
+                        <option value="Невірна додаткова інформація">Невірна додаткова інформація</option>
+                        <option value="Некоректний статус бренду">Некоректний статус бренду</option>
+                        <option value="Інше">Інше</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="feedback-group">
+                <label for="feedbackMessage">Опис:</label>
+                <textarea id="feedbackMessage" class="feedback-textarea" maxlength="1200" placeholder="Опишіть запит коротко і по суті..."></textarea>
+            </div>
+
+            <div class="feedback-group">
+                <label for="feedbackManager">Контент-менеджер:</label>
+                <input type="text" id="feedbackManager" class="feedback-input" placeholder="Ваше ім'я...">
+            </div>
+
+            <button id="submitFeedbackBtn" class="feedback-submit-btn">Надіслати</button>
+        </div>
+    </div>
+
+    </div>
+    <!-- End Main Content -->
+
+    <!-- Зовнішня бібліотека -->
+    <script src="/xlsx.full.min.js"></script>
+
+    <!-- Модулі розширення (порядок важливий) -->
+    <script src="js/config.js" onerror="this.onerror=null;this.src='config.js';"></script>
+    <script src="js/state.js" onerror="this.onerror=null;this.src='state.js';"></script>
+    <script src="js/ui.js" onerror="this.onerror=null;this.src='ui.js';"></script>
+    <script src="js/search.js" onerror="this.onerror=null;this.src='search.js';"></script>
+    <script src="js/db.js" onerror="this.onerror=null;this.src='db.js';"></script>
+    <script src="js/excel.js" onerror="this.onerror=null;this.src='excel.js';"></script>
+    <script src="js/fileProcessor.js" onerror="this.onerror=null;this.src='fileProcessor.js';"></script>
+    <script src="js/feedback.js" onerror="this.onerror=null;this.src='feedback.js';"></script>
+    <script src="js/app.js" onerror="this.onerror=null;this.src='app.js';"></script>
+
+</body>
+</html>
